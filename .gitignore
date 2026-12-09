@@ -36,4 +36,4 @@ go.work.sum
 
 
 # puzzle input
-**/input.txt
+inputs/*.txt

@@ -4,6 +4,9 @@ Just my own progress through https://adventofcode.com
 
 ## Getting Started
 
-```
-go run main.go yyyy-dd
+```bash
+# compute part 1 of day 1 in 2026
+go run main.go 2026/01 1
+# compute part 2 of day 3 in 2026
+go run main.go 2026/03 2
 ```

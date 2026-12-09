@@ -48,11 +48,7 @@ func getIdCounts(ids []int) []idCount {
 	idsToCount := make(map[int]int, len(ids))
 
 	for _, id := range ids {
-		if _, ok := idsToCount[id]; ok {
-			idsToCount[id]++
-		} else {
-			idsToCount[id] = 1
-		}
+		idsToCount[id]++
 	}
 
 	res := make([]idCount, 0, len(idsToCount))

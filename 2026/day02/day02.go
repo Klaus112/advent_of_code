@@ -12,62 +12,23 @@ import (
 var Solution = aoc.Solution{Year: 2026, Day: 2, Part1: part1, Part2: part2}
 
 func part1(r io.Reader) (string, error) {
-	content, err := parse(r)
+	waypoints, err := parse(r)
 	if err != nil {
 		return "", err
 	}
 
-	waypointNameToVal := make(map[rune]waypoint, len(waypoints))
-	for _, w := range waypoints {
-		waypointNameToVal[w.name] = w
-	}
-
-	current := waypoint{name: 'r', position: 0}
-	var res int
-	for i, r := range content {
-		next, ok := waypointNameToVal[r]
-		if !ok {
-			return "", fmt.Errorf("invalid rune %v at position %d found in input", r, i)
-		}
-		distance := current.DistanceTo(next)
-		res += distance
-		current = next
-	}
-
-	return fmt.Sprint(res), nil
+	return fmt.Sprint(totalDistance(waypoints)), nil
 }
 
 func part2(r io.Reader) (string, error) {
-	content, err := parse(r)
+	waypoints, err := parse(r)
 	if err != nil {
 		return "", err
-	}
-
-	waypointNameToVal := make(map[rune]waypoint, len(waypoints))
-	for _, w := range waypoints {
-		waypointNameToVal[w.name] = w
-	}
-
-	waypoints := make([]waypoint, 0, len(content))
-	for i, r := range content {
-		parsed, ok := waypointNameToVal[r]
-		if !ok {
-			return "", fmt.Errorf("invalid rune %v at position %d found in input", r, i)
-		}
-		waypoints = append(waypoints, parsed)
 	}
 
 	slices.SortFunc(waypoints, highestPositionSort)
 
-	current := waypoint{name: 'r', position: 0}
-	var res int
-	for _, next := range waypoints {
-		distance := current.DistanceTo(next)
-		res += distance
-		current = next
-	}
-
-	return fmt.Sprint(res), nil
+	return fmt.Sprint(totalDistance(waypoints)), nil
 }
 
 // highestPositionSort sorts the waypoint by it's highest position. Special case for 'r' which is always the highest position.
@@ -85,34 +46,57 @@ func highestPositionSort(a, b waypoint) int {
 	return b.position - a.position
 }
 
-func parse(r io.Reader) (string, error) {
+// parse the file content into a slice of waypoints.
+func parse(r io.Reader) ([]waypoint, error) {
 	in, err := io.ReadAll(r)
 	if err != nil {
-		return "", fmt.Errorf("not able to read from r: %w", err)
+		return nil, fmt.Errorf("not able to read from r: %w", err)
 	}
 	content := strings.TrimSpace(string(in))
 
-	return content, nil
+	res := make([]waypoint, 0, len(content))
+	for i, r := range content {
+		parsed, ok := possibleWaypoints[r]
+		if !ok {
+			return nil, fmt.Errorf("invalid rune %v at position %d found in input", r, i)
+		}
+		res = append(res, parsed)
+	}
+
+	return res, nil
 }
 
 // waypoint our robot has to move between.
 type waypoint struct {
-	// name of the waypoint like r, o, y g, b, v.
+	// name of the waypoint.
 	name rune
 	// position of the waypoint in the pattern
 	position int
 }
 
-var waypoints = []waypoint{
-	{name: 'r', position: 0},
-	{name: 'o', position: 1},
-	{name: 'y', position: 2},
-	{name: 'g', position: 3},
-	{name: 'b', position: 4},
-	{name: 'v', position: 5},
+var possibleWaypoints = map[rune]waypoint{
+	'r': {name: 'r', position: 0},
+	'o': {name: 'o', position: 1},
+	'y': {name: 'y', position: 2},
+	'g': {name: 'g', position: 3},
+	'b': {name: 'b', position: 4},
+	'v': {name: 'v', position: 5},
 }
 
-func (w waypoint) DistanceTo(next waypoint) int {
+// totalDistance of the waypoints in the current order.
+func totalDistance(waypoints []waypoint) int {
+	current := waypoint{name: 'r', position: 0}
+	var res int
+	for _, next := range waypoints {
+		distance := current.distanceTo(next)
+		res += distance
+		current = next
+	}
+
+	return res
+}
+
+func (w waypoint) distanceTo(next waypoint) int {
 	if next.position > w.position {
 		// next is above w, no rollover necessary
 		return next.position - w.position
@@ -120,11 +104,11 @@ func (w waypoint) DistanceTo(next waypoint) int {
 		// next is below w, a rollover will happen
 
 		// How far to end of list?
-		positionUntilRollOver := len(waypoints) - w.position
+		positionUntilRollOver := len(possibleWaypoints) - w.position
 		// now just add position of next to rollover
 
 		return positionUntilRollOver + next.position
 	} else {
-		return len(waypoints)
+		return len(possibleWaypoints)
 	}
 }

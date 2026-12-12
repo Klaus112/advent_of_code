@@ -20,7 +20,7 @@ func part1(r io.Reader) (string, error) {
 	for r := range pi {
 		for c := range pi[r] {
 			if val := pi.get(r, c); val {
-				res += pi.matchesForAnchor(position{r, c})
+				res += pi.matchesForAnchor(position{row: r, column: c})
 			}
 		}
 	}
@@ -29,7 +29,21 @@ func part1(r io.Reader) (string, error) {
 }
 
 func part2(r io.Reader) (string, error) {
-	return "", nil
+	pi, err := parse(r)
+	if err != nil {
+		return "", fmt.Errorf("parsing input: %w", err)
+	}
+
+	var res int
+	for r := range pi {
+		for c := range pi[r] {
+			if val := pi.get(r, c); val {
+				res += pi.matchesForAnchorWithRotation(position{row: r, column: c})
+			}
+		}
+	}
+
+	return fmt.Sprint(res), nil
 }
 
 func parse(r io.Reader) (puzzleInput, error) {
@@ -55,21 +69,32 @@ func parse(r io.Reader) (puzzleInput, error) {
 
 // position in our puzzle input.
 type position struct {
-	row, column int
+	column, row int
+}
+
+func (p position) withOffset(offset position) position {
+	return position{
+		row:    p.row + offset.row,
+		column: p.column + offset.column,
+	}
 }
 
 type puzzleInput [][]bool
 
 // get the val at the specific position, checks if the val is out of bounds and returns false for those cases.
 func (pi puzzleInput) get(row, column int) (val bool) {
-	if row >= len(pi) {
+	if row >= len(pi) || row < 0 {
 		return false
 	}
-	if column >= len(pi[row]) {
+	if column >= len(pi[row]) || column < 0 {
 		return false
 	}
 
 	return pi[row][column]
+}
+
+func (pi puzzleInput) getPos(pos position) (val bool) {
+	return pi.get(pos.row, pos.column)
 }
 
 // matchesForAnchor returns the amount of squares which can be build with this anchor position
@@ -96,4 +121,41 @@ func (pi puzzleInput) isSquare(anchor position, offset int) bool {
 	return pi.get(anchor.row, anchor.column+offset) &&
 		pi.get(anchor.row+offset, anchor.column+offset) &&
 		pi.get(anchor.row+offset, anchor.column)
+}
+
+// matchesForAnchorWithRotation returns the amount of squares which can be build with this anchor position. Allowing for rotated squares.
+func (pi puzzleInput) matchesForAnchorWithRotation(anchor position) int {
+	var res int
+
+	for rowIdx := anchor.row; rowIdx < len(pi); rowIdx++ {
+		for columnIdx := anchor.column + 1; columnIdx < len(pi[rowIdx]); columnIdx++ {
+			if pi.isSquareWithRotation(anchor, position{row: rowIdx - anchor.row, column: columnIdx - anchor.column}) {
+				res++
+			}
+		}
+	}
+
+	return res
+}
+
+func (pi puzzleInput) isSquareWithRotation(anchor, offset position) bool {
+	vector1 := offset
+	endPos1 := anchor.withOffset(vector1)
+	vector2 := position{row: vector1.column, column: vector1.row * (-1)}
+	endPos2 := anchor.withOffset(vector2)
+	vector3 := position{row: vector1.row + vector2.row, column: vector1.column + vector2.column}
+	endPos3 := anchor.withOffset(vector3)
+
+	if anchor.row == 0 && anchor.column == 2 && offset.row == 2 && offset.column == 4 {
+		fmt.Printf("Anchor: %+v\n", anchor)
+		fmt.Printf("Offset: %+v\n", offset)
+		fmt.Printf("Vector1: %+v, endPos1: %+v\nVector2: %+v, endPos2: %+v\nVector3: %+v, endPos3: %+v\n", vector1, endPos1, vector2, endPos2, vector3, endPos3)
+	}
+
+	if pi.getPos(endPos1) && pi.getPos(endPos2) && pi.getPos(endPos3) {
+
+		return true
+	}
+
+	return false
 }

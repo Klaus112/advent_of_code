@@ -48,5 +48,59 @@ func TestSolution(t *testing.T) {
 			Part: part1,
 			Want: "30",
 		},
+		{
+			Name: "part2/example01",
+			Input: `.#...
+....#
+.....
+#....
+...#.`,
+			Part: part2,
+			Want: "1",
+		},
+		{
+			Name: "part2/example02",
+			Input: `..#..
+.....
+#...#
+.....
+..#..`,
+			Part: part2,
+			Want: "1",
+		},
+		{
+			Name: "part2/example03",
+			Input: `....#..
+.......
+#......
+.......
+......#
+.......
+..#....`,
+			Part: part2,
+			Want: "1",
+		},
+		{
+			Name: "part2/example04",
+			Input: `#.###
+.##.#
+##.##
+.#.#.
+.##.#`,
+			Part: part2,
+			Want: "5",
+		},
+		{
+			Name: "part2/example05",
+			Input: `#######
+#######
+#######
+#######
+#######
+#######
+#######`,
+			Part: part2,
+			Want: "196",
+		},
 	})
 }

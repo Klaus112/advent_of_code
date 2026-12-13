@@ -4,13 +4,15 @@ import (
 	"bufio"
 	"fmt"
 	"io"
-	"maps"
-	"regexp"
-	"slices"
-	"strings"
 
 	"github.com/klaus112/advent_of_code/aoc"
 )
+
+/*
+Matching topics to research: https://en.wikipedia.org/wiki/Modular_arithmetic
+and specifically congruence where 'a = b (mod m)'.
+Sorting into modulus buckets with length of the required search string is just the easiest and fastest way to do this.
+*/
 
 var Solution = aoc.Solution{Year: 2026, Day: 4, Part1: part1, Part2: part2}
 
@@ -63,14 +65,6 @@ func parsePartTwo(r io.Reader) (barcode, error) {
 
 type barcode []rune
 
-/*
-rgbrgbrgbr -> rgb
-?rv -> vr
-o??v???y -> ovyvo
-??bg?v?? -> bvbg
-??b????? -> b
-*/
-
 const wildcard rune = '?'
 
 func (bc barcode) shortestInstruction() string {
@@ -84,59 +78,49 @@ func (bc barcode) shortestInstruction() string {
 	if len(distinctRunes) == 0 {
 		// anything with a length of one matches.
 
-		return "?"
+		return string(wildcard)
 	}
 
 	// minRuneCount is the minimum required runes to be a possible match for the barcode.
-	// No need to match below because it is impossible.
 	minRuneCount := len(distinctRunes)
-	for rc := minRuneCount; rc <= len(bc); rc++ {
-		paddedBarcode := bc.padToSearchLength(rc)
 
-		// need to add all poosible combinations of the distinctRunes in all possible patterns.
-		if match, found := paddedBarcode.hasMatchWithLength(distinctRunes, rc); found {
-			return match
+	for length := minRuneCount; length <= len(bc); length++ {
+		// positionBuckets saves the rune at each modulus position,
+		// if a position with the same modulus does not match, it can not be a valid series of that modulus length.
+		positionBuckets := make(map[int]rune, length)
+
+		isMatch := true
+		for i, r := range bc {
+			if r == wildcard {
+				continue // can be anything, so we can skip it
+			}
+
+			savedRune, ok := positionBuckets[i%length]
+			if !ok {
+				// first time save the current rune
+				positionBuckets[i%length] = r
+			} else if savedRune != r {
+				isMatch = false
+
+				break // not possible with current modulus
+			}
 		}
 
+		if isMatch {
+			// reached the end and every bucket matched -> this is our final string
+			result := make([]rune, length)
+			for i := range result {
+				if savedRune, ok := positionBuckets[i]; ok {
+					result[i] = savedRune
+				} else {
+					result[i] = wildcard
+				}
+			}
+
+			return string(result)
+		}
 	}
 
 	// could not find a solution
 	return ""
-}
-
-func (bc barcode) padToSearchLength(length int) barcode {
-	if len(bc)%length == 0 {
-		return bc
-	}
-
-	paddedBarcode := make(barcode, len(bc))
-	copy(paddedBarcode, bc)
-	for len(paddedBarcode)%length != 0 {
-		paddedBarcode = append(paddedBarcode, wildcard)
-	}
-
-	return paddedBarcode
-}
-
-func (bc barcode) hasMatchWithLength(distinctRunes map[rune]bool, length int) (string, bool) {
-	dr := slices.Collect(maps.Keys(distinctRunes))
-
-	var matcher *regexp.Regexp
-
-	for combination := range GenerateCombinations(string(dr), length) {
-		var builder strings.Builder
-		builder.WriteString("^(")
-		for _, r := range combination {
-			builder.WriteRune('[')
-			builder.WriteRune(r)
-			builder.WriteString("?]")
-		}
-		builder.WriteString(")+$")
-		matcher = regexp.MustCompile(builder.String())
-		if matcher.MatchString(string(bc)) {
-			return combination, true
-		}
-	}
-
-	return "", false
 }

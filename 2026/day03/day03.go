@@ -20,7 +20,7 @@ func part1(r io.Reader) (string, error) {
 	for r := range pi {
 		for c := range pi[r] {
 			if val := pi.get(r, c); val {
-				res += pi.matchesForAnchor(position{row: r, column: c})
+				res += pi.countSquaresInRow(position{row: r, column: c}, r)
 			}
 		}
 	}
@@ -38,7 +38,7 @@ func part2(r io.Reader) (string, error) {
 	for r := range pi {
 		for c := range pi[r] {
 			if val := pi.get(r, c); val {
-				res += pi.matchesForAnchorWithRotation(position{row: r, column: c})
+				res += pi.countSquaresWithRotation(position{row: r, column: c})
 			}
 		}
 	}
@@ -97,15 +97,23 @@ func (pi puzzleInput) getPos(pos position) (val bool) {
 	return pi.get(pos.row, pos.column)
 }
 
-// matchesForAnchor returns the amount of squares which can be build with this anchor position
-func (pi puzzleInput) matchesForAnchor(anchor position) int {
+// countSquaresWithRotation returns the amount of squares which can be build with this anchor position. Allowing for rotated squares.
+func (pi puzzleInput) countSquaresWithRotation(anchor position) int {
 	var res int
-	rowIdx := anchor.row
-	row := pi[rowIdx]
+	// start at the anchors row until all rows are exhausted.
+	for rowIdx := anchor.row; rowIdx < len(pi); rowIdx++ {
+		res += pi.countSquaresInRow(anchor, rowIdx)
+	}
 
-	// check the row for other trees
-	for columnIdx := anchor.column + 1; columnIdx < len(row); columnIdx++ {
-		if pi.isSquare(anchor, columnIdx-anchor.column) {
+	return res
+}
+
+// countSquaresInRow based on the anchor position and a possible rowIdx which does not match the anchors row.
+func (pi puzzleInput) countSquaresInRow(anchor position, rowIdx int) int {
+	var res int
+	// check the row for other trees, always starting at the anchors columnIdx+1
+	for columnIdx := anchor.column + 1; columnIdx < len(pi[rowIdx]); columnIdx++ {
+		if pi.isSquare(anchor, position{row: rowIdx - anchor.row, column: columnIdx - anchor.column}) {
 			res++
 		}
 	}
@@ -113,49 +121,17 @@ func (pi puzzleInput) matchesForAnchor(anchor position) int {
 	return res
 }
 
-// isSquare returns true if the anchor with the columnIdxOffset forms a perfect square of trees.
-// Assumes the anchor is a known tree position.
-func (pi puzzleInput) isSquare(anchor position, offset int) bool {
-	// all of these positions need to be true, we actually don't even need the bound check,
-	// because it returns false anyways.
-	return pi.get(anchor.row, anchor.column+offset) &&
-		pi.get(anchor.row+offset, anchor.column+offset) &&
-		pi.get(anchor.row+offset, anchor.column)
-}
-
-// matchesForAnchorWithRotation returns the amount of squares which can be build with this anchor position. Allowing for rotated squares.
-func (pi puzzleInput) matchesForAnchorWithRotation(anchor position) int {
-	var res int
-
-	for rowIdx := anchor.row; rowIdx < len(pi); rowIdx++ {
-		for columnIdx := anchor.column + 1; columnIdx < len(pi[rowIdx]); columnIdx++ {
-			if pi.isSquareWithRotation(anchor, position{row: rowIdx - anchor.row, column: columnIdx - anchor.column}) {
-				res++
-			}
-		}
-	}
-
-	return res
-}
-
-func (pi puzzleInput) isSquareWithRotation(anchor, offset position) bool {
+// isSquare returns true if the anchor and the three derived positions contain a match in the puzzleInput.
+// Check isSquare.svg for a diagram explaining it better.
+func (pi puzzleInput) isSquare(anchor, offset position) bool {
 	vector1 := offset
 	endPos1 := anchor.withOffset(vector1)
+	// rotate vector1 by 90° clockwise
 	vector2 := position{row: vector1.column, column: vector1.row * (-1)}
 	endPos2 := anchor.withOffset(vector2)
+	// add up vector1 + vector2 to get the final position (all the way south).
 	vector3 := position{row: vector1.row + vector2.row, column: vector1.column + vector2.column}
 	endPos3 := anchor.withOffset(vector3)
 
-	if anchor.row == 0 && anchor.column == 2 && offset.row == 2 && offset.column == 4 {
-		fmt.Printf("Anchor: %+v\n", anchor)
-		fmt.Printf("Offset: %+v\n", offset)
-		fmt.Printf("Vector1: %+v, endPos1: %+v\nVector2: %+v, endPos2: %+v\nVector3: %+v, endPos3: %+v\n", vector1, endPos1, vector2, endPos2, vector3, endPos3)
-	}
-
-	if pi.getPos(endPos1) && pi.getPos(endPos2) && pi.getPos(endPos3) {
-
-		return true
-	}
-
-	return false
+	return pi.getPos(endPos1) && pi.getPos(endPos2) && pi.getPos(endPos3)
 }

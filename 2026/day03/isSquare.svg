@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 640 420"
+   font-family="ui-sans-serif, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif"
+   version="1.1"
+   id="svg36"
+   sodipodi:docname="isSquareCalc.svg"
+   inkscape:version="1.4.4 (dcaf3e7d9e, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview36"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="2.7666667"
+     inkscape:cx="349.51807"
+     inkscape:cy="210"
+     inkscape:window-width="2560"
+     inkscape:window-height="1368"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg36" />
+  <defs
+     id="defs3">
+    <marker
+       id="arr-red"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="7"
+       markerHeight="7"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L10,5 L0,10 z"
+         fill="#d64541"
+         id="path1" />
+    </marker>
+    <marker
+       id="arr-green"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="7"
+       markerHeight="7"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L10,5 L0,10 z"
+         fill="#27ae60"
+         id="path2" />
+    </marker>
+    <marker
+       id="arr-purple"
+       viewBox="0 0 10 10"
+       refX="9"
+       refY="5"
+       markerWidth="7"
+       markerHeight="7"
+       orient="auto-start-reverse">
+      <path
+         d="M0,0 L10,5 L0,10 z"
+         fill="#8e44ad"
+         id="path3" />
+    </marker>
+  </defs>
+  <rect
+     x="0"
+     y="0"
+     width="640"
+     height="420"
+     fill="#ffffff"
+     id="rect3" />
+  <text
+     x="40"
+     y="30"
+     font-size="15px"
+     font-weight="600"
+     fill="#2c3e50"
+     id="text3"><tspan
+       sodipodi:role="line"
+       id="tspan46"
+       x="40"
+       y="30">isSquare(anchor, offset) always builds a square based on the suplied offset</tspan></text>
+  <!-- grid -->
+  <g
+     stroke="#e3e7ea"
+     stroke-width="1"
+     id="g13">
+    <line
+       x1="40"
+       y1="60"
+       x2="40"
+       y2="340"
+       id="line3" />
+    <line
+       x1="110"
+       y1="60"
+       x2="110"
+       y2="340"
+       id="line4" />
+    <line
+       x1="180"
+       y1="60"
+       x2="180"
+       y2="340"
+       id="line5" />
+    <line
+       x1="250"
+       y1="60"
+       x2="250"
+       y2="340"
+       id="line6" />
+    <line
+       x1="320"
+       y1="60"
+       x2="320"
+       y2="340"
+       id="line7" />
+    <line
+       x1="390"
+       y1="60"
+       x2="390"
+       y2="340"
+       id="line8" />
+    <line
+       x1="40"
+       y1="60"
+       x2="390"
+       y2="60"
+       id="line9" />
+    <line
+       x1="40"
+       y1="130"
+       x2="390"
+       y2="130"
+       id="line10" />
+    <line
+       x1="40"
+       y1="200"
+       x2="390"
+       y2="200"
+       id="line11" />
+    <line
+       x1="40"
+       y1="270"
+       x2="390"
+       y2="270"
+       id="line12" />
+    <line
+       x1="40"
+       y1="340"
+       x2="390"
+       y2="340"
+       id="line13" />
+  </g>
+  <text
+     x="398"
+     y="344"
+     font-size="11"
+     fill="#9aa4ad"
+     id="text13">col →</text>
+  <text
+     x="34"
+     y="344"
+     font-size="11"
+     fill="#9aa4ad"
+     text-anchor="end"
+     id="text14">row ↓</text>
+  <!-- square: anchor -> endPos1 -> endPos3 -> endPos2 -->
+  <polygon
+     points="250,60 320,200 180,270 110,130"
+     fill="#4a7ec2"
+     fill-opacity="0.08"
+     stroke="#4a7ec2"
+     stroke-width="2"
+     stroke-dasharray="6 5"
+     id="polygon14" />
+  <!-- right-angle marker at anchor -->
+  <path
+     d="M 256.3 72.5 L 243.8 78.8 L 237.5 66.3"
+     fill="none"
+     stroke="#2c3e50"
+     stroke-width="1.5"
+     id="path14" />
+  <!-- equal-length ticks on the two sides from the anchor -->
+  <line
+     x1="279.6"
+     y1="132.7"
+     x2="290.4"
+     y2="127.3"
+     stroke="#2c3e50"
+     stroke-width="1.5"
+     id="line14" />
+  <line
+     x1="177.3"
+     y1="89.6"
+     x2="182.7"
+     y2="100.4"
+     stroke="#2c3e50"
+     stroke-width="1.5"
+     id="line15" />
+  <!-- vectors (ends pulled back so arrowheads sit beside the dots) -->
+  <line
+     x1="250"
+     y1="60"
+     x2="316.9"
+     y2="193.7"
+     stroke="#d64541"
+     stroke-width="2.5"
+     marker-end="url(#arr-red)"
+     id="line16" />
+  <line
+     x1="250"
+     y1="60"
+     x2="116.3"
+     y2="126.9"
+     stroke="#27ae60"
+     stroke-width="2.5"
+     marker-end="url(#arr-green)"
+     id="line17" />
+  <line
+     x1="320"
+     y1="200"
+     x2="186.3"
+     y2="266.9"
+     stroke="#8e44ad"
+     stroke-width="2.5"
+     marker-end="url(#arr-purple)"
+     id="line18" />
+  <!-- points -->
+  <circle
+     cx="250"
+     cy="60"
+     r="5"
+     fill="#2c3e50"
+     stroke="#ffffff"
+     stroke-width="1.5"
+     id="circle18" />
+  <circle
+     cx="320"
+     cy="200"
+     r="5"
+     fill="#d64541"
+     stroke="#ffffff"
+     stroke-width="1.5"
+     id="circle19" />
+  <circle
+     cx="110"
+     cy="130"
+     r="5"
+     fill="#27ae60"
+     stroke="#ffffff"
+     stroke-width="1.5"
+     id="circle20" />
+  <circle
+     cx="180"
+     cy="270"
+     r="5"
+     fill="#8e44ad"
+     stroke="#ffffff"
+     stroke-width="1.5"
+     id="circle21" />
+  <!-- point labels -->
+  <text
+     x="262"
+     y="52"
+     font-size="12"
+     font-weight="600"
+     fill="#2c3e50"
+     id="text21">anchor (0,0)</text>
+  <text
+     x="332"
+     y="196"
+     font-size="12"
+     fill="#d64541"
+     id="text22">endPos1</text>
+  <text
+     x="100"
+     y="126"
+     font-size="12"
+     fill="#27ae60"
+     text-anchor="end"
+     id="text23">endPos2</text>
+  <text
+     x="190"
+     y="288"
+     font-size="12"
+     fill="#8e44ad"
+     id="text24">endPos3</text>
+  <!-- vector labels -->
+  <text
+     x="300"
+     y="145"
+     font-size="12"
+     font-style="italic"
+     fill="#d64541"
+     id="text25">v₁ = offset</text>
+  <text
+     x="176"
+     y="84"
+     font-size="12"
+     font-style="italic"
+     fill="#27ae60"
+     text-anchor="end"
+     id="text26">v₂ = rotate(v₁, 90°)</text>
+  <text
+     x="262"
+     y="240"
+     font-size="12"
+     font-style="italic"
+     fill="#8e44ad"
+     id="text27">v₃ = v₁ + v₂</text>
+  <!-- legend -->
+  <rect
+     x="430"
+     y="90"
+     width="185"
+     height="132"
+     rx="8"
+     fill="#f4f6f8"
+     stroke="#e3e7ea"
+     id="rect27" />
+  <line
+     x1="442"
+     y1="112"
+     x2="476"
+     y2="112"
+     stroke="#d64541"
+     stroke-width="2.5"
+     marker-end="url(#arr-red)"
+     id="line27" />
+  <text
+     x="486"
+     y="116"
+     font-size="12"
+     fill="#2c3e50"
+     id="text28">v₁ = offset</text>
+  <line
+     x1="442"
+     y1="140"
+     x2="476"
+     y2="140"
+     stroke="#27ae60"
+     stroke-width="2.5"
+     marker-end="url(#arr-green)"
+     id="line28" />
+  <text
+     x="486"
+     y="144"
+     font-size="12"
+     fill="#2c3e50"
+     id="text29">v₂ = rotate(v₁, 90°)</text>
+  <line
+     x1="442"
+     y1="168"
+     x2="476"
+     y2="168"
+     stroke="#8e44ad"
+     stroke-width="2.5"
+     marker-end="url(#arr-purple)"
+     id="line29" />
+  <text
+     x="486"
+     y="172"
+     font-size="12"
+     fill="#2c3e50"
+     id="text30">v₃ = v₁ + v₂</text>
+  <line
+     x1="442"
+     y1="196"
+     x2="476"
+     y2="196"
+     stroke="#4a7ec2"
+     stroke-width="2"
+     stroke-dasharray="5 4"
+     id="line30" />
+  <text
+     x="486"
+     y="200"
+     font-size="12"
+     fill="#2c3e50"
+     id="text31">corners checked</text>
+  <text
+     x="430"
+     y="252"
+     font-size="11px"
+     fill="#6b7480"
+     id="text32"><tspan
+       sodipodi:role="line"
+       x="430"
+       y="252"
+       id="tspan39" /></text>
+  <text
+     x="430"
+     y="270"
+     font-size="11px"
+     fill="#6b7480"
+     id="text33" />
+  <text
+     x="430"
+     y="288"
+     font-size="11px"
+     fill="#6b7480"
+     id="text34" />
+  <text
+     x="430"
+     y="306"
+     font-size="11px"
+     fill="#6b7480"
+     id="text35" />
+  <text
+     x="40"
+     y="404"
+     font-size="12px"
+     fill="#6b7480"
+     id="text36" />
+</svg>

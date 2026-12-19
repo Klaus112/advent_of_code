@@ -17,7 +17,7 @@ func Test_shiftOctFn(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(fmt.Sprint(tt.in), func(t *testing.T) {
-			got := shiftOctFn(tt.in)
+			got := shiftToOctal(tt.in)
 			assert.Equal(t, tt.want, got)
 		})
 	}
@@ -34,7 +34,7 @@ func Test_cutLsbFn(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(fmt.Sprint(tt.in), func(t *testing.T) {
-			got := cutLsbFn(tt.in)
+			got := backspace(tt.in)
 			assert.Equal(t, tt.want, got)
 		})
 	}
@@ -51,7 +51,7 @@ func Test_replaceFn(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(fmt.Sprintf("%d:%d->%d", tt.in, tt.old, tt.new), func(t *testing.T) {
-			got := replaceFn(tt.old, tt.new)(tt.in)
+			got := replaceDigits(tt.old, tt.new)(tt.in)
 			assert.Equal(t, tt.want, got)
 		})
 	}

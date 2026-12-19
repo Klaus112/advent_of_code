@@ -5,11 +5,9 @@ import (
 	"io"
 	"maps"
 	"slices"
-	"strconv"
 	"strings"
 
 	"github.com/klaus112/advent_of_code/aoc"
-	parser "github.com/klaus112/advent_of_code/parse"
 )
 
 var Solution = aoc.Solution{Year: 2026, Day: 5, Part1: part1, Part2: part2}
@@ -62,49 +60,23 @@ type instruction struct {
 	op  convertFn
 }
 
-// convertFn converts an input by applying a mathematical function.
-type convertFn func(in int) int
-
 // parseInstruction based on the bracket input e.g.: '[*9]'
 func parseInstruction(in string) (instruction, error) {
 	// cut the brackets
-	str := strings.ReplaceAll(in, "[", "")
-	str = strings.ReplaceAll(str, "]", "")
+	str := strings.Trim(in, "[]")
 
-	if num, err := strconv.Atoi(str); err == nil {
-		return instruction{
-			raw: in,
-			op:  appendFn(num),
-		}, nil
-	}
+	for _, op := range supportedOperations {
+		if arg, ok := op.match(str); ok {
+			convertFn, err := op.build(arg)
+			if err != nil {
+				return instruction{}, err
+			}
 
-	// operations which can be identified with CutPrefix and which have a value
-	for op, convertFn := range opWithSingleValueToFunc {
-		if numStr, found := strings.CutPrefix(str, op.symbol); found {
-			return instruction{
-				raw: in,
-				op:  convertFn(parser.MustParseInt(numStr)),
-			}, nil
-		}
-	}
-
-	for op, convertFn := range opWithNoValueToFunc {
-		if strings.Contains(str, op.symbol) {
 			return instruction{
 				raw: in,
 				op:  convertFn,
 			}, nil
 		}
-	}
-
-	// only the replace function left
-	if strings.Contains(str, replaceOp.symbol) {
-		old, _ := strconv.Atoi(string(str[0]))
-		new, _ := strconv.Atoi(string(str[len(str)-1]))
-		return instruction{
-			raw: in,
-			op:  replaceFn(old, new),
-		}, nil
 	}
 
 	return instruction{}, fmt.Errorf("unknown instruction: %s", in)

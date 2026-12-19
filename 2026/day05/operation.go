@@ -2,7 +2,6 @@ package day05
 
 import (
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 )
@@ -65,38 +64,12 @@ func replaceFn(old, new int) convertFn {
 }
 
 func shiftOctFn(in int) int {
-	digits := make([]int, 0)
-	for {
-		quotient := in / 8
-		remainder := in % 8
-		digits = append(digits, remainder)
-		in = quotient
-		if in == 0 {
-			break
-		}
-	}
-
-	var octNum strings.Builder
-
-	slices.Reverse(digits)
-	for _, digit := range digits {
-		fmt.Fprint(&octNum, digit)
-	}
-
-	res, _ := strconv.Atoi(octNum.String())
+	base8Num := strconv.FormatInt(int64(in), 8)
+	res, _ := strconv.Atoi(base8Num)
 
 	return res
 }
 
 func cutLsbFn(in int) int {
-	if 9 >= in {
-		return 0
-	}
-
-	inStr := fmt.Sprint(in)
-	inStr = inStr[0 : len(inStr)-1]
-
-	res, _ := strconv.Atoi(inStr)
-
-	return res
+	return in / 10
 }

@@ -36,7 +36,24 @@ func part1(r io.Reader) (string, error) {
 }
 
 func part2(r io.Reader) (string, error) {
-	return "", nil
+	instructions, err := parse(r)
+	if err != nil {
+		return "", err
+	}
+
+	const resultLimit = 9999
+	uniqueResults := make(map[int]struct{})
+	for res := range generateInstructionsWithResultLimt(instructions, resultLimit) {
+		uniqueResults[res] = struct{}{}
+	}
+
+	var res int
+	for _, k := range slices.Sorted(maps.Keys(uniqueResults)) {
+		fmt.Println(k)
+		res += k
+	}
+
+	return fmt.Sprint(res), nil
 }
 
 // instruction for our microwave input, some operations won't contain a value.
@@ -115,7 +132,7 @@ func parse(r io.Reader) ([]instruction, error) {
 }
 
 // generateInstructionResults return the results of all possible ways to combine and compute the availableInstructions.
-func generateInstructionResults(availableInstructions []instruction, length int) <-chan int {
+func generateInstructionResults(availableInstructions []instruction, buttonPresses int) <-chan int {
 	c := make(chan int)
 
 	// Starting a separate goroutine that will create all the combinations,
@@ -123,7 +140,21 @@ func generateInstructionResults(availableInstructions []instruction, length int)
 	go func(c chan int) {
 		defer close(c) // Once the iteration function is finished, we close the channel
 
-		addInstructionRecursive(c, 0, availableInstructions, length) // We start by feeding it a 0 result.
+		addInstructionRecursive(c, 0, availableInstructions, buttonPresses) // We start by feeding it a 0 result.
+	}(c)
+
+	return c // Return the channel to the calling function
+}
+
+func generateInstructionsWithResultLimt(availableInstructions []instruction, resultLimt int) <-chan int {
+	c := make(chan int)
+
+	// Starting a separate goroutine that will create all the combinations,
+	// feeding them to the channel c
+	go func(c chan int) {
+		defer close(c) // Once the iteration function is finished, we close the channel
+
+		addInstructionWithMaxResult(c, 0, availableInstructions, resultLimt) // We start by feeding it a 0 result.
 	}(c)
 
 	return c // Return the channel to the calling function
@@ -148,4 +179,66 @@ func addInstructionRecursive(c chan<- int, result int, availableInstructions []i
 	for _, ins := range availableInstructions {
 		addInstructionRecursive(c, ins.op(result), availableInstructions, length-1)
 	}
+}
+
+func addInstructionWithMaxResult(c chan<- int, result int, availableInstructions []instruction, resultLimit int) {
+	// An empty alphabet can't have any patterns.
+	if len(availableInstructions) == 0 {
+		return
+	}
+
+	stack := newStack()
+	stack.Push(result)
+
+	var val int
+	for stack.Len() > 0 {
+		// pop the next value from the stack
+		val = stack.Pop()
+		c <- val
+		for _, ins := range availableInstructions {
+			newVal := ins.op(val)
+
+			// push the newVal on our stack if it doesn't exceed the defined limit.
+			if newVal <= resultLimit {
+				stack.Push(newVal)
+			}
+		}
+
+	}
+}
+
+func newStack() stack {
+	return stack{
+		visited: make(map[int]struct{}),
+		data:    make([]int, 0),
+	}
+}
+
+// stack is a lifo stack only allowing to push values which where never added to it before.
+type stack struct {
+	visited map[int]struct{}
+	data    []int
+}
+
+func (s *stack) Push(x int) {
+	if _, ok := s.visited[x]; !ok {
+		s.data = append(s.data, x)
+		s.visited[x] = struct{}{}
+	}
+
+}
+
+// Pop the last added value from the stack. Return -1 if no value is left
+func (s *stack) Pop() int {
+	if len(s.data) == 0 {
+		return -1
+	}
+	item := s.data[len(s.data)-1]
+	s.data = s.data[:len(s.data)-1]
+
+	return item
+}
+
+func (s *stack) Len() int {
+	return len(s.data)
 }

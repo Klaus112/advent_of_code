@@ -132,7 +132,11 @@ func intArg(fn func(int) convertFn) buildFn {
 
 // noArg takes any standard convertFn and wraps it into a no args buildFn.
 func noArg(fn convertFn) buildFn {
-	return func(_ string) (convertFn, error) {
+	return func(arg string) (convertFn, error) {
+		if arg != "" {
+			return nil, fmt.Errorf("unexpected argument %q", arg)
+		}
+
 		return fn, nil
 	}
 }

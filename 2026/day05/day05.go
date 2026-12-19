@@ -13,41 +13,35 @@ import (
 var Solution = aoc.Solution{Year: 2026, Day: 5, Part1: part1, Part2: part2}
 
 func part1(r io.Reader) (string, error) {
-	instructions, err := parse(r)
-	if err != nil {
-		return "", err
-	}
-
 	const maxButtonPresses = 3
-	uniqueResults := make(map[int]bool, len(instructions)*len(instructions))
-	for res := range generateInstructionResults(instructions, maxButtonPresses) {
-		uniqueResults[res] = true
-	}
 
-	var res int
-	for _, k := range slices.Sorted(maps.Keys(uniqueResults)) {
-		fmt.Println(k)
-		res += k
-	}
-
-	return fmt.Sprint(res), nil
+	return run(r, func(instructions []instruction) <-chan int {
+		return generateInstructionResults(instructions, maxButtonPresses)
+	})
 }
 
 func part2(r io.Reader) (string, error) {
+	const resultLimit = 9999
+
+	return run(r, func(instructions []instruction) <-chan int {
+		return generateInstructionsWithResultLimt(instructions, resultLimit)
+	})
+}
+
+// run the parser with the supplied generateFn, returning the computed result.
+func run(r io.Reader, generateFn func(instructions []instruction) <-chan int) (string, error) {
 	instructions, err := parse(r)
 	if err != nil {
 		return "", err
 	}
 
-	const resultLimit = 9999
 	uniqueResults := make(map[int]struct{})
-	for res := range generateInstructionsWithResultLimt(instructions, resultLimit) {
+	for res := range generateFn(instructions) {
 		uniqueResults[res] = struct{}{}
 	}
 
 	var res int
 	for _, k := range slices.Sorted(maps.Keys(uniqueResults)) {
-		fmt.Println(k)
 		res += k
 	}
 

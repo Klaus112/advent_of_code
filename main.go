@@ -11,6 +11,7 @@ import (
 	"github.com/klaus112/advent_of_code/2026/day03"
 	"github.com/klaus112/advent_of_code/2026/day04"
 	"github.com/klaus112/advent_of_code/2026/day05"
+	"github.com/klaus112/advent_of_code/2026/day06"
 	"github.com/klaus112/advent_of_code/aoc"
 )
 
@@ -20,6 +21,7 @@ var solutions = []aoc.Solution{
 	day03.Solution,
 	day04.Solution,
 	day05.Solution,
+	day06.Solution,
 }
 
 func main() {
